@@ -15,7 +15,10 @@ const base = import.meta.env.BASE_URL;
 const page = document.querySelector("#page") as HTMLElement;
 document.documentElement.lang = language;
 document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-document.title = say("سيل: من مطر الجبل إلى شوارع نويبع", "Sayl: from rain on the mountain to the streets of Nuweiba");
+document.title = say(
+  "سيل: من مطر الجبل إلى شوارع نويبع",
+  "Sayl: from rain on the mountain to the streets of Nuweiba",
+);
 
 const [facts, packed] = await Promise.all([
   fetch(`${base}data/facts.json`).then((r) => r.json() as Promise<Facts>),
@@ -99,7 +102,10 @@ function shaped(): Ground {
       for (let s = 0; s <= steps; s++) {
         const [r, c] = [Math.floor(a.r + ((b.r - a.r) * s) / steps), Math.floor(a.c + ((b.c - a.c) * s) / steps)];
         // A line one cell wide would leak at its corners.
-        for (const [dr, dc] of [[0, 0], [0, 1]]) {
+        for (const [dr, dc] of [
+          [0, 0],
+          [0, 1],
+        ]) {
           const k = (r + dr) * ground.cols + c + dc;
           if (ground.sea[k] || r < 0 || r >= ground.rows || c < 0 || c + dc >= ground.cols) continue;
           z[k] = kind === "wall" ? Math.max(z[k], ground.z[k] + 4) : Math.min(z[k], Math.max(0.5, ground.z[k] - 2));
@@ -118,6 +124,7 @@ function again(wait = 160): void {
 
 function start(): void {
   flows = river(state.rain, 3, state.rock, facts.km2, facts.shares[state.speed]);
+  flows.length = Math.min(flows.length, Math.max(48, flows.findLastIndex((q) => q > 0.2) + 2));
   const first = flows.findIndex((q) => q > 1);
   frames = [];
   order += 1;
@@ -194,7 +201,10 @@ function told(): void {
       sentence(
         place,
         seen
-          ? say(`يصل الماء إلى هذا المكان بعد {${hours(seen.t)}}.`, `Water reaches this place after {${hours(seen.t)}}.`)
+          ? say(
+              `يصل الماء إلى هذا المكان بعد {${hours(seen.t)}}.`,
+              `Water reaches this place after {${hours(seen.t)}}.`,
+            )
           : say("يُحسب السيل الآن…", "Working out the flood…"),
       );
     } else {
@@ -224,7 +234,11 @@ function told(): void {
     );
   } else total.replaceChildren();
   play.replaceChildren(
-    svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: state.playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z" })),
+    svg(
+      "svg",
+      { viewBox: "0 0 24 24", "aria-hidden": "true" },
+      svg("path", { d: state.playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z" }),
+    ),
   );
   play.setAttribute("aria-label", state.playing ? say("إيقاف", "Pause") : say("تشغيل", "Play"));
   clean.hidden = map.drawn.length === 0;
@@ -246,7 +260,11 @@ function tick(now: number): void {
   const k = frames.findIndex((f) => f.t >= state.t);
   const [b, a] = k < 0 ? [last ?? null, last ?? null] : [frames[k], frames[k - 1] ?? null];
   const mix = b && a && b !== a ? (state.t - a.t) / (b.t - a.t) : 1;
-  map.water(state.t <= from ? null : (a?.depth ?? null), state.t <= from ? null : (b?.depth ?? null), Math.min(1, Math.max(0, mix)));
+  map.water(
+    state.t <= from ? null : (a?.depth ?? null),
+    state.t <= from ? null : (b?.depth ?? null),
+    Math.min(1, Math.max(0, mix)),
+  );
   map.draw();
   const x = (state.t / (flows.length * STEP)) * WIDE;
   line.setAttribute("x1", String(x));
@@ -327,7 +345,8 @@ const lift = (e: PointerEvent) => {
     drawing = null;
   } else if (moved < 6 && e.type === "pointerup") {
     const p = map.cell(e.clientX, e.clientY);
-    if (p.r >= 0 && p.r < facts.rows && p.c >= 0 && p.c < facts.cols) map.pin = { r: Math.floor(p.r), c: Math.floor(p.c) };
+    if (p.r >= 0 && p.r < facts.rows && p.c >= 0 && p.c < facts.cols)
+      map.pin = { r: Math.floor(p.r), c: Math.floor(p.c) };
   }
   told();
 };
@@ -364,7 +383,11 @@ const nearer = (by: number, label: string, d: string) =>
   el(
     "button",
     { type: "button", "aria-label": label, onclick: () => map.zoom(by) },
-    svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.4 })),
+    svg(
+      "svg",
+      { viewBox: "0 0 24 24", "aria-hidden": "true" },
+      svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.4 }),
+    ),
   );
 
 page.append(
