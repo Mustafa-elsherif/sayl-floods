@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Sayl: flash floods of Wadi Watir, from rain in the mountains to water in the streets of Nuweiba"
+message: If you use this work, please cite it as below.
+type: software
+authors:
+  - family-names: ElSherif
+    given-names: Mustafa
+license: MIT
+repository-code: https://github.com/Mustafa-elsherif/sayl-floods
+url: https://mustafa-elsherif.github.io/sayl-floods/
+version: 0.1.0
+date-released: 2026-12-25
