@@ -39,6 +39,53 @@ button {
   outline-offset: 2px;
 }
 
+/* Until the heights have come, which takes a while on a slow line. */
+.wait {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px;
+  text-align: center;
+  background: var(--rock);
+  color: #fff;
+}
+.wait .name {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.wait .name::after {
+  content: "";
+  display: block;
+  height: 4px;
+  margin: 12px 0 14px;
+  background: linear-gradient(90deg, var(--silt-soft) 35%, #ffffff26 35%) 0 0 / 200% 100%;
+  animation: run 1.6s linear infinite;
+}
+.wait button {
+  justify-self: center;
+  margin-top: 14px;
+  padding: 8px 20px;
+  background: var(--silt-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes run {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait .name::after {
+    animation: none;
+  }
+}
+
 .stage {
   position: relative;
   height: 100svh;

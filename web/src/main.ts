@@ -20,10 +20,25 @@ document.title = say(
   "Sayl: from rain on the mountain to the streets of Nuweiba",
 );
 
+const get = async (file: string): Promise<Response> => {
+  const reply = await fetch(`${base}data/${file}`);
+  if (!reply.ok) throw new Error(`${file}: ${reply.status}`);
+  return reply;
+};
 const [facts, packed] = await Promise.all([
-  fetch(`${base}data/facts.json`).then((r) => r.json() as Promise<Facts>),
-  fetch(`${base}data/ground.bin`).then((r) => r.arrayBuffer()),
-]);
+  get("facts.json").then((r) => r.json() as Promise<Facts>),
+  get("ground.bin").then((r) => r.arrayBuffer()),
+]).catch((why: unknown) => {
+  page.replaceChildren(
+    el(
+      "div",
+      { class: "wait", role: "alert" },
+      el("p", {}, say("لم تصل أرض نويبع. جرّب مرة أخرى.", "The ground of Nuweiba did not arrive.")),
+      el("button", { type: "button", onclick: () => location.reload() }, say("أعد المحاولة", "Try again")),
+    ),
+  );
+  throw why;
+});
 const ground = unpack(packed, facts);
 
 const state = {
@@ -390,7 +405,7 @@ const nearer = (by: number, label: string, d: string) =>
     ),
   );
 
-page.append(
+page.replaceChildren(
   el(
     "main",
     {},
