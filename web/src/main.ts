@@ -452,7 +452,6 @@ page.append(
                 canvas.dataset.tool = v;
               },
             ),
-            clean,
           ),
         ),
       ),
@@ -461,6 +460,7 @@ page.append(
         { class: "sea" },
         place,
         total,
+        clean,
         el(
           "div",
           { class: "zoom" },
