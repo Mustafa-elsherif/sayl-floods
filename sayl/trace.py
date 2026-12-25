@@ -1,15 +1,16 @@
 """Did the water go where the model says?
 
-Three floods of Wadi Watir ran over the fan between clear pictures of Sentinel-2: in March 2020, in November 2021
-and in March 2023. Where the water had run, the ground was darker afterwards: damp, and covered with fresh silt.
+Four floods of Wadi Watir ran over the fan between clear pictures of Sentinel-2. After three of them the ground was
+darker where the water had run, because the next picture came within days and the silt was damp. After the greatest,
+in October 2026, the next clear picture came two weeks later. The silt had dried, and it was lighter.
 
-A dark stripe could be anything, so the comparison is made against the model itself, turned about the head of the
-fan. If the model knows where the water goes, the ground under its flood is darker than the ground under the same
-flood turned by a few degrees. If it only knows that floods are long, thin and point to the sea, turning it
-changes nothing.
+A stripe could be anything, so the comparison is made against the model itself, turned about the head of the fan.
+If the model knows where the water goes, the ground under its flood has changed more than the ground under the same
+flood turned by a few degrees. If it only knows that floods are long, thin and point to the sea, turning it changes
+nothing.
 
-That alone is not enough. The bed of the wadi is there all year, and it can look a little darker or lighter than
-its surroundings between any two days. So the same is asked of every pair of clear pictures of ten years.
+That alone is not enough. The bed of the wadi is there all year, and it can look a little darker or lighter than its
+surroundings between any two days. So the same is asked of every pair of clear pictures of nine years.
 """
 
 from __future__ import annotations
@@ -22,8 +23,22 @@ from scipy.ndimage import affine_transform, binary_dilation, map_coordinates, me
 
 from .terrain import DX, Ground
 
-EVENTS = (("2020-03-06", "2020-03-16"), ("2021-11-06", "2021-11-16"), ("2023-03-11", "2023-03-16"))
-"""The day before and the day after each flood that was seen."""
+
+@dataclass(frozen=True)
+class Event:
+    before: str
+    after: str
+    lighter: bool = False
+    """Whether the silt had dried by the day of the second picture."""
+
+
+EVENTS = (
+    Event("2026-10-23", "2026-11-12", lighter=True),
+    Event("2023-03-11", "2023-03-16"),
+    Event("2021-11-06", "2021-11-16"),
+    Event("2020-03-06", "2020-03-16"),
+)
+"""The clear picture before each flood that was seen, and the first clear one after it."""
 
 
 def darker(before: NDArray[np.float32], after: NDArray[np.float32]) -> NDArray[np.float64]:

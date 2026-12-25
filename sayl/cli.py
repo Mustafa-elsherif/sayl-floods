@@ -51,13 +51,14 @@ def check(a: argparse.Namespace) -> None:
     where = fan.open_ground()
     water = fan.run(*wave(a.volume * 1e6), until=12 * 3600).deepest
     found = []
-    for before, after in trace.EVENTS:
-        stands = _change(ground, fan, before, after)
+    for e in trace.EVENTS:
+        stands = _change(ground, fan, e.before, e.after) * (-1 if e.lighter else 1)
         v, o = trace.compare(stands, water, where, fan.mouth), trace.overlap(stands, water, where)
         found.append(
             {
-                "before": before,
-                "after": after,
+                "before": e.before,
+                "after": e.after,
+                "lighter": e.lighter,
                 "degrees": v.degrees,
                 "contrast": [round(c, 4) for c in v.contrast],
                 "best": v.best,
@@ -66,7 +67,7 @@ def check(a: argparse.Namespace) -> None:
                 "fan": round(o.fan, 3),
             }
         )
-        print(f"{after}: best when turned by {v.best}, {o.inside:.0%} of the trace on {o.fan:.0%} of the fan")
+        print(f"{e.after}: best when turned by {v.best}, {o.inside:.0%} of the trace on {o.fan:.0%} of the fan")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps({"volume": a.volume, "events": found}, separators=(",", ":")))
 
@@ -122,7 +123,7 @@ def main() -> None:
     q.add_argument("--volume", type=float, default=2.5, help="million cubic metres")
     q.add_argument("--hours", type=float, default=12)
     q.set_defaults(go=run)
-    q = sub.add_parser("check", help="hold the model against the three floods seen from space")
+    q = sub.add_parser("check", help="hold the model against the four floods seen from space")
     q.add_argument("--volume", type=float, default=1.0)
     q.add_argument("--out", type=Path, default=Path("web/public/data/trace.json"))
     q.set_defaults(go=check)
@@ -137,7 +138,7 @@ def main() -> None:
     q.add_argument("--sky", help="the day of the satellite picture under the water")
     q.add_argument("--out", type=Path, default=Path("web/public/data"))
     q.set_defaults(go=write)
-    q = sub.add_parser("pictures", help="draw the traces of the three floods, and the model over them")
+    q = sub.add_parser("pictures", help="draw the traces of the four floods, and the model over them")
     q.add_argument("--volume", type=float, default=1.0)
     q.add_argument("--out", type=Path, default=Path("web/public/data"))
     q.set_defaults(go=pictures)

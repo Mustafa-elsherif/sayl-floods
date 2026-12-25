@@ -84,13 +84,13 @@ def traces(ground: Ground, out: Path, volume: float = 1e6) -> None:
     from scipy.ndimage import binary_dilation, map_coordinates
 
     out.mkdir(parents=True, exist_ok=True)
-    for before, after in EVENTS:
-        two = [scenes(d, d)[d] for d in (before, after)]
+    for e in EVENTS:
+        two = [scenes(d, d)[d] for d in (e.before, e.after)]
         change = np.mean([darker(*(band(s, n, VIEW) for s in two)) for n in ("red", "nir")], axis=0)
         # Zero is the middle of the bare fan, so that a brighter sky on one of the days is not a change.
         change -= np.median(change[150:450, 40:250])
         grey = np.clip(150 + change * 420, 0, 255).astype(np.uint8)
-        Image.fromarray(grey).save(out / f"trace-{after}.webp", quality=80, method=6)
+        Image.fromarray(grey).save(out / f"trace-{e.after}.webp", quality=80, method=6)
     fan = Fan.of(ground)
     deep = fan.run(*wave(volume), until=12 * 3600).deepest
     rows, cols = round((VIEW[3] - VIEW[1]) / 5), round((VIEW[2] - VIEW[0]) / 5)
