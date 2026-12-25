@@ -110,6 +110,10 @@ def write(a: argparse.Namespace) -> None:
     )
 
 
+def pictures(a: argparse.Namespace) -> None:
+    atlas.traces(_ground(a.data), a.out, a.volume * 1e6)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="sayl", description=__doc__)
     p.add_argument("--data", type=Path, default=Path("data"))
@@ -133,6 +137,10 @@ def main() -> None:
     q.add_argument("--sky", help="the day of the satellite picture under the water")
     q.add_argument("--out", type=Path, default=Path("web/public/data"))
     q.set_defaults(go=write)
+    q = sub.add_parser("pictures", help="draw the traces of the three floods, and the model over them")
+    q.add_argument("--volume", type=float, default=1.0)
+    q.add_argument("--out", type=Path, default=Path("web/public/data"))
+    q.set_defaults(go=pictures)
     a = p.parse_args()
     a.go(a)
 

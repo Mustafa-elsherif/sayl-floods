@@ -13,6 +13,7 @@ from .fan import MOUTH, SOAK, Fan, wave
 from .rain import rarity, read, worst_of_each_year
 from .satellite import FAN, band, scenes
 from .terrain import DX, Ground, drain
+from .trace import EVENTS, darker
 
 SPEEDS = (1.3, 2.0, 3.0)
 """Metres per second in the channel at the foot of the wadi: slow, likely and fast."""
@@ -71,6 +72,37 @@ def write(ground: Ground, rain_file: Path, out: Path, *, sky: str | None = None)
 
         Image.fromarray(picture(sky)).save(out / "fan.webp", quality=82, method=6)
     return facts
+
+
+VIEW = (659910.0, 3206270.0, 664470.0, 3212440.0)
+"""Left, bottom, right and top of the pictures of the traces: the fan from its mouth to the shore."""
+
+
+def traces(ground: Ground, out: Path, volume: float = 1e6) -> None:
+    """For each flood seen from space, how the ground changed, and over it the flood that the model draws."""
+    from PIL import Image
+    from scipy.ndimage import binary_dilation, map_coordinates
+
+    out.mkdir(parents=True, exist_ok=True)
+    for before, after in EVENTS:
+        two = [scenes(d, d)[d] for d in (before, after)]
+        change = np.mean([darker(*(band(s, n, VIEW) for s in two)) for n in ("red", "nir")], axis=0)
+        # Zero is the middle of the bare fan, so that a brighter sky on one of the days is not a change.
+        change -= np.median(change[150:450, 40:250])
+        grey = np.clip(150 + change * 420, 0, 255).astype(np.uint8)
+        Image.fromarray(grey).save(out / f"trace-{after}.webp", quality=80, method=6)
+    fan = Fan.of(ground)
+    deep = fan.run(*wave(volume), until=12 * 3600).deepest
+    rows, cols = round((VIEW[3] - VIEW[1]) / 5), round((VIEW[2] - VIEW[0]) / 5)
+    r, c = np.mgrid[:rows, :cols]
+    left, top = ground.left + fan.cols.start * DX, ground.top - fan.rows.start * DX
+    at = np.array([(top - VIEW[3] + (r + 0.5) * 5) / DX - 0.5, (VIEW[0] - left + (c + 0.5) * 5) / DX - 0.5])
+    wet = map_coordinates(deep, at, order=1) > 0.05
+    edge = binary_dilation(wet, iterations=3) & ~wet
+    paint = np.zeros((rows, cols, 4), np.uint8)
+    paint[wet] = (213, 122, 40, 60)
+    paint[edge] = (226, 112, 20, 255)
+    Image.fromarray(paint).save(out / "model.webp", quality=90, method=6)
 
 
 def reference(ground: Ground, volume: float, until: float) -> dict[str, object]:
