@@ -206,6 +206,7 @@ fieldset input:focus-visible + span {
   outline: 3px solid #ffd23f;
 }
 .clean {
+  pointer-events: auto;
   justify-self: start;
   padding: 6px 12px 7px;
   font-size: 15px;
@@ -562,6 +563,10 @@ footer a {
   }
   .sea .total {
     grid-row: 2;
+  }
+  .clean {
+    grid-row: 3;
+    margin-block-start: 8px;
   }
   .zoom {
     grid-column: 2;
