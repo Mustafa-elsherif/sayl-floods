@@ -37,8 +37,14 @@ def test_rain_on_wet_rock_gives_more() -> None:
 
 
 def test_an_autumn_storm_belongs_to_the_next_year(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from datetime import date, timedelta
+
+    every = [date(2015, 9, 1) + timedelta(days=k) for k in range(366 + 365 + 100)]
+    fell = {f"{d:%Y%m%d}": [0.0, 1.0] for d in every}
+    fell |= {"20160831": [1.0, 3.0], "20161201": [30.0, 50.0], "20170901": [90.0, 90.0]}
     f = tmp_path / "rain.json"
-    f.write_text(json.dumps({"20160831": [1, 3], "20161201": [30, 50], "20170301": [2, 2]}))
+    f.write_text(json.dumps(fell))
+    # The year that begins in September 2017 is only there in part, and does not count.
     assert worst_of_each_year(*read(f)) == {2016: 2.0, 2017: 40.0}
 
 

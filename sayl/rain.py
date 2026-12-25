@@ -43,12 +43,15 @@ def read(path: Path) -> tuple[list[str], NDArray[np.float64]]:
 
 
 def worst_of_each_year(days: list[str], mm: NDArray[np.float64]) -> dict[int, float]:
-    """A hydrological year here starts in September, before the storms of autumn."""
+    """A hydrological year here starts in September, before the storms of autumn. Years that the record has only
+    a part of are left out: their worst day may be missing."""
     worst: dict[int, float] = {}
+    seen: dict[int, int] = {}
     for day, v in zip(days, mm, strict=True):
         year = int(day[:4]) + (int(day[4:6]) >= 9)
         worst[year] = max(worst.get(year, 0.0), float(v))
-    return worst
+        seen[year] = seen.get(year, 0) + 1
+    return {year: v for year, v in worst.items() if seen[year] >= 365}
 
 
 @dataclass(frozen=True)
