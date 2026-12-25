@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from sayl.terrain import Ground
-from sayl.trace import compare, darker, on_ground, standing_out, turned
+from sayl.trace import compare, darker, on_ground, overlap, standing_out, turned
 
 
 def stripe(degrees: float = 0.0) -> np.ndarray:
@@ -48,3 +48,12 @@ def test_a_picture_falls_on_the_right_cells() -> None:
     seen = on_ground(picture, 1000.0, 2000.0, ground, slice(0, 30), slice(0, 30))
     assert np.unravel_index(seen.argmax(), seen.shape) == (10, 20)
     assert seen.max() == pytest.approx(9)
+
+
+def test_a_flood_that_knows_nothing_holds_no_more_than_its_share() -> None:
+    noise = np.random.default_rng(9).normal(0, 0.02, (101, 101))
+    knows = overlap(noise - 0.3 * stripe(), stripe(), EVERYWHERE)
+    guesses = overlap(noise - 0.3 * stripe(40), stripe(), EVERYWHERE)
+    assert knows.inside > 0.95 and knows.times > 10
+    assert guesses.times < 5
+    assert knows.fan == guesses.fan

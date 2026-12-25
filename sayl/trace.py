@@ -1,12 +1,15 @@
 """Did the water go where the model says?
 
-On 12 and 13 March 2020 a storm sent the flood of Wadi Watir through Nuweiba. Sentinel-2 passed on 6 March and
-on 16 March. Where the flood had run, the ground was darker afterwards: damp, and covered with fresh silt.
+Three floods of Wadi Watir ran over the fan between clear pictures of Sentinel-2: in March 2020, in November 2021
+and in March 2023. Where the water had run, the ground was darker afterwards: damp, and covered with fresh silt.
 
 A dark stripe could be anything, so the comparison is made against the model itself, turned about the head of the
-fan. If the model knows where the water goes, the ground under its flood is darker than the ground under the
-same flood turned by a few degrees. If it only knows that floods are long, thin and point to the sea, turning it
+fan. If the model knows where the water goes, the ground under its flood is darker than the ground under the same
+flood turned by a few degrees. If it only knows that floods are long, thin and point to the sea, turning it
 changes nothing.
+
+That alone is not enough. The bed of the wadi is there all year, and it can look a little darker or lighter than
+its surroundings between any two days. So the same is asked of every pair of clear pictures of ten years.
 """
 
 from __future__ import annotations
@@ -15,11 +18,12 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.ndimage import affine_transform, map_coordinates, median_filter, uniform_filter
+from scipy.ndimage import affine_transform, binary_dilation, map_coordinates, median_filter, uniform_filter
 
 from .terrain import DX, Ground
 
-BEFORE, AFTER = "2020-03-06", "2020-03-16"
+EVENTS = (("2020-03-06", "2020-03-16"), ("2021-11-06", "2021-11-16"), ("2023-03-11", "2023-03-16"))
+"""The day before and the day after each flood that was seen."""
 
 
 def darker(before: NDArray[np.float32], after: NDArray[np.float32]) -> NDArray[np.float64]:
@@ -84,3 +88,34 @@ def compare(
         under = (turned(deepest, about, d) > deep) & where
         found.append(float(contrast[under].mean()) if under.sum() > 50 else 0.0)
     return Verdict(degrees, tuple(found))
+
+
+@dataclass(frozen=True)
+class Overlap:
+    trace_km2: float
+    """The part of the fan that became clearly darker."""
+    inside: float
+    """The share of it that lies under the flood, or beside it."""
+    fan: float
+    """The share of the whole fan that is under the flood, or beside it. If the model knew nothing, the two
+    shares would be the same."""
+
+    @property
+    def times(self) -> float:
+        return self.inside / self.fan if self.fan else 0.0
+
+
+def overlap(
+    contrast: NDArray[np.float64], deepest: NDArray[np.float64], where: NDArray[np.bool_], clearly: float = 4.0
+) -> Overlap:
+    """How much of what became clearly darker (by four robust standard deviations) lies under the flood."""
+    seen = contrast[where]
+    middle = np.median(seen)
+    spread = 1.4826 * np.median(np.abs(seen - middle))
+    trace = (contrast < middle - clearly * spread) & where
+    under = np.asarray(binary_dilation(deepest > 0.05)) & where
+    return Overlap(
+        round(float(trace.sum()) * DX * DX / 1e6, 3),
+        float((trace & under).sum() / max(trace.sum(), 1)),
+        float(under.sum() / where.sum()),
+    )
