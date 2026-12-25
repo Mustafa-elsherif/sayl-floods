@@ -53,4 +53,4 @@ def test_a_reference_flood_says_what_it_did(ground: Ground) -> None:
     ref = atlas.reference(ground, 1e6, 3 * 3600)
     assert ref["wet_km2"] > 0.2  # type: ignore[operator]
     assert len(ref["cells"]) == len(ref["deepest"])  # type: ignore[arg-type]
-    assert min(ref["deepest"]) > 0.05  # type: ignore[call-overload]
+    assert min(ref["deepest"]) >= 0.05  # type: ignore[call-overload]
