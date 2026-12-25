@@ -20,6 +20,8 @@ or dig a channel, and see where the water goes instead.
 The model knows the ground as it was measured from space between 2011 and 2015, and no flood at all. These are four floods
 that ran years later, and the orange line is where the model puts one.
 
+![Did the ground change where the model put water?. Share of the change seen from space that lies under the model’s flood. By chance it would be 7%.](docs/diagrams/results.webp)
+
 | Flood | Of what changed, under the model's flood | If it were chance |
 | --- | --- | --- |
 | October 2026 | 46 % | 7 % |
@@ -40,6 +42,10 @@ and stay out of the beds of wadis.
 - How much water a storm brings is a wide guess: 10 to 48 million cubic metres from the same thirty millimetres.
 - **The dams are not in it.** They can hold about 33 million cubic metres,
   [says the ministry](https://almalnews.com/2145594/), and held 13 million in October 2026.
+
+## How it works
+
+![How it works. Rain: Over 3,511 km² of mountains. Runoff: Thirsty, ordinary or soaked ground. The wadi: How soon the water comes, and how high the peak. Shallow water: Solved on the real ground of the fan. Satellite: Held against what the floods really changed.](docs/diagrams/how-it-works.webp)
 
 ## Run it
 
