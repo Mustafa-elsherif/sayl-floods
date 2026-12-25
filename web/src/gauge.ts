@@ -40,16 +40,16 @@ export function gauge(facts: Facts, start: number, change: (mm: number) => void)
     water.setAttribute("y", String(y(mm)));
     water.setAttribute("height", String(Math.max(0, FOOT - y(mm) + 4)));
     skin.setAttribute("cy", String(y(mm)));
-    slide.setAttribute(
-      "aria-valuetext",
-      say(`${number(mm)} مليمتر`, `${mm} millimetres`),
-    );
+    slide.setAttribute("aria-valuetext", say(`${number(mm)} مليمتر`, `${mm} millimetres`));
     change(mm);
   };
   const picture = svg(
     "svg",
     { viewBox: `0 0 190 ${HIGH}`, "aria-hidden": "true" },
-    svg("path", { d: `M4 ${TOP - 10}h40l-4 8V${FOOT}a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V${TOP - 2}z`, class: "gauge-glass" }),
+    svg("path", {
+      d: `M4 ${TOP - 10}h40l-4 8V${FOOT}a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V${TOP - 2}z`,
+      class: "gauge-glass",
+    }),
     water,
     skin,
     ...ticks,
