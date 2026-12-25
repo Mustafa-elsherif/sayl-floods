@@ -40,5 +40,5 @@ def test_the_hydrograph_holds_all_the_water() -> None:
 
 def test_a_faster_basin_answers_sooner() -> None:
     d = drain(slope(), np.zeros((41, 60), dtype=bool))
-    slow, fast = (np.nanmean(basin(d, (20, 50), v).hours) for v in (0.8, 1.6))
+    slow, fast = (np.nanmean(basin(d, (20, 50), v).hours) for v in (1.0, 3.0))
     assert fast < slow

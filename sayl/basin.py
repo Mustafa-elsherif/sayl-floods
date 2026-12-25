@@ -52,27 +52,31 @@ class Basin:
     def longest_km(self) -> float:
         return float(np.nanmax(self.path)) / 1e3
 
-    def hydrograph(self, bins: int = 48, step: float = 0.5) -> NDArray[np.float64]:
+    def hydrograph(self, bins: int = 72, step: float = 0.5) -> NDArray[np.float64]:
         """What share of water that falls everywhere at once passes in each half hour."""
         many, _ = np.histogram(self.hours[self.inside], bins=bins, range=(0, bins * step))
         return np.asarray(many / many.sum(), dtype=np.float64)
 
 
-def basin(d: Drainage, at: tuple[int, int], middle: float = 1.6) -> Basin:
+HILL = 0.15
+"""Metres per second on a hillside, before the water finds a channel."""
+CHANNEL = 0.05e6
+"""Square metres of land above a cell that make it a channel."""
+
+
+def basin(d: Drainage, at: tuple[int, int], fast: float = 2.0) -> Basin:
     """The basin of a cell.
 
-    Water runs faster where it is steep and where much of it has gathered: its speed is taken to go with
-    (slope x area)^0.5, as Maidment and others (1996) proposed, and is kept between 0.1 and 3 m/s. `middle` is
-    the speed that the whole basin has on average, in metres per second. Nobody has gauged this wadi's storms
-    for us, so it is a choice and not a finding. The atlas shows what happens when it is wrong.
+    On the hillsides water creeps. In the channels it runs at `fast` metres per second at the foot of the basin,
+    and slower above, with the tenth power of the land that drains there: a river that is a thousand times smaller
+    is half as fast (Leopold and Maddock, 1953). Nobody has published a gauge record of this wadi that we could
+    fit, so `fast` is a choice and not a finding. The atlas shows what happens when it is wrong.
     """
     rows, cols = d.above.shape
     where = at[0] * cols + at[1]
     inside = _upstream(d.to, d.order, where)
-    down = np.where(d.to >= 0, d.to, np.arange(d.to.size))
-    drop = np.maximum(d.filled.ravel() - d.filled.ravel()[down], 0) / DX
-    push = np.sqrt(np.maximum(drop, 1e-3) * d.above.ravel())
-    speed = np.clip(middle * push / push[inside].mean(), 0.1, 3.0)
+    land = d.above.ravel() * DX * DX
+    speed = np.where(land < CHANNEL, HILL, fast * np.minimum(land / land[where], 1) ** 0.1)
     path = _downhill(d.to, d.order, inside, where, np.ones(d.to.size), cols)
     seconds = _downhill(d.to, d.order, inside, where, 1 / speed, cols)
     return Basin(inside.reshape(rows, cols), path.reshape(rows, cols), (seconds / 3600).reshape(rows, cols))

@@ -68,9 +68,7 @@ def fetch(box: tuple[float, float, float, float] = SINAI) -> Ground:
     finally:
         for f in open_ones:
             f.close()
-    to, wide, high = calculate_default_transform(
-        crs, UTM, found.shape[2], found.shape[1], *box, resolution=DX
-    )
+    to, wide, high = calculate_default_transform(crs, UTM, found.shape[2], found.shape[1], *box, resolution=DX)
     z = np.full((high, wide), -999, dtype=np.float32)
     reproject(
         found[0],
