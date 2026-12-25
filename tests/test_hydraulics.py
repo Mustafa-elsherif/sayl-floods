@@ -57,8 +57,8 @@ def test_a_steady_river_has_the_depth_that_manning_gives(slope: float, manning: 
 
 
 def test_a_broken_dam_is_known_to_be_a_little_deep() -> None:
-    """Ritter (1892): over a smooth bed the water at the dam settles at 4/9 of the depth behind it. This form of
-    the equations leaves out the momentum that water carries with it, so it is known to come out deeper, by
+    """Ritter (1892): over a smooth bed the water at the dam settles at 4/9 of the depth behind it. This form
+    of the equations leaves out the momentum that water carries with it, so it is known to come out deeper, by
     about a sixth. The test holds it there, and holds the wave that runs back up the lake to its place."""
     long, dx, deep = 800, 5.0, 4.0
     ground = np.zeros((3, long))
