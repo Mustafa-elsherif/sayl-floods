@@ -19,7 +19,12 @@ const named = (day: string) => say(...(months[day] ?? [day, day]));
 /** What the page can show for itself, and what it cannot. */
 export function proof(facts: Facts): HTMLElement {
   const box = el("div", { class: "proof" });
-  const seen = el("div", { class: "traces" });
+  const seen = el("div", {
+    class: "traces",
+    tabindex: 0,
+    role: "group",
+    "aria-label": say("ثلاثة سيول من الفضاء", "Three floods from space"),
+  });
   const shown = el("input", {
     type: "checkbox",
     role: "switch",
