@@ -68,11 +68,11 @@ test("the mark can be moved with the keyboard", async ({ page }) => {
   await expect(page.locator(".place")).toContainText("in the sea");
 });
 
-test("the three floods are shown with the model, and without it", async ({ page }) => {
+test("the four floods are shown with the model, and without it", async ({ page }) => {
   await open(page);
   const shown = page.getByRole("switch", { name: "Show the model's flood" });
   await shown.scrollIntoViewIfNeeded();
-  await expect(page.locator(".traces figure")).toHaveCount(3);
+  await expect(page.locator(".traces figure")).toHaveCount(4);
   await expect(page.locator(".model").first()).toBeVisible();
   await page.getByText("Show the model's flood").click();
   await expect(page.locator(".model").first()).toBeHidden();

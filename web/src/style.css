@@ -372,8 +372,8 @@ h2 {
 }
 .traces {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
 }
 .traces.bare .model {
   visibility: hidden;
@@ -447,13 +447,16 @@ figcaption strong {
   font-weight: 800;
 }
 .l0 {
-  --c: #0f6b70;
+  --c: #1f1712;
 }
 .l1 {
-  --c: #8b3fa0;
+  --c: #a8560f;
 }
 .l2 {
-  --c: #b4651d;
+  --c: #8b3fa0;
+}
+.l3 {
+  --c: #0f6b70;
 }
 .dot.dry circle {
   fill: #b3a79c;

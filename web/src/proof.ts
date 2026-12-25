@@ -4,12 +4,21 @@ import { number, say } from "./say.ts";
 
 interface Trace {
   volume: number;
-  events: { before: string; after: string; degrees: number[]; contrast: number[]; inside: number; fan: number }[];
+  events: {
+    before: string;
+    after: string;
+    lighter: boolean;
+    degrees: number[];
+    contrast: number[];
+    inside: number;
+    fan: number;
+  }[];
 }
 type Pair = [before: string, after: string, contrast: number, rank: number, rain: number];
 const base = import.meta.env.BASE_URL;
 const repo = "https://github.com/Mustafa-elsherif/sayl-floods";
 const months: Record<string, [string, string]> = {
+  "2026-11-12": ["أكتوبر ٢٠٢٦", "October 2026"],
   "2020-03-16": ["مارس ٢٠٢٠", "March 2020"],
   "2021-11-16": ["نوفمبر ٢٠٢١", "November 2021"],
   "2023-03-16": ["مارس ٢٠٢٣", "March 2023"],
@@ -23,7 +32,7 @@ export function proof(facts: Facts): HTMLElement {
     class: "traces",
     tabindex: 0,
     role: "group",
-    "aria-label": say("ثلاثة سيول من الفضاء", "Three floods from space"),
+    "aria-label": say("أربعة سيول من الفضاء", "Four floods from space"),
   });
   const shown = el("input", {
     type: "checkbox",
@@ -36,13 +45,13 @@ export function proof(facts: Facts): HTMLElement {
     el(
       "section",
       {},
-      el("h2", {}, say("ثلاثة سيول لم يرها النموذج", "Three floods the model had never seen")),
+      el("h2", {}, say("أربعة سيول لم يرها النموذج", "Four floods the model had never seen")),
       el(
         "p",
         {},
         say(
-          "قيست الأرض من الفضاء بين ٢٠١١ و٢٠١٥، والنموذج لا يعرف غيرها. وهذه ثلاثة سيول جرت بعدها بسنوات، كما صوّرها القمر الصناعي: الأغمق هو ما تغيّر بين صورة قبل السيل وصورة بعده. الخط البرتقالي هو السيل الذي يرسمه النموذج وحده.",
-          "The ground was measured from space between 2011 and 2015, and the ground is all the model knows. These three floods ran years later. Dark is what changed between a satellite picture from before the flood and one from after it. The orange line is the flood that the model draws by itself.",
+          "لا يعرف النموذج إلا الأرض، وقد قيست من الفضاء بين ٢٠١١ و٢٠١٥. وهذه سيول جرت بعدها بسنوات، كما صوّرها القمر الصناعي: ما تغيّر بين آخر صورة صافية قبل السيل وأول صورة صافية بعده. الخط البرتقالي سيل يرسمه النموذج وحده، من مليون متر مكعب.",
+          "All the model knows is the ground, as it was measured from space between 2011 and 2015. These floods ran years later. The pictures show what changed between the last clear satellite picture before each flood and the first one after it. The orange line is a flood of a million cubic metres that the model draws by itself.",
         ),
       ),
       el("label", { class: "switch" }, shown, el("span", {}, say("أظهر سيل النموذج", "Show the model's flood"))),
@@ -106,8 +115,8 @@ export function proof(facts: Facts): HTMLElement {
             el("strong", {}, named(e.after)),
             " ",
             say(
-              `${number(e.inside * 100)}٪ مما اسودّ يقع تحت سيل النموذج، وهو ${number(e.fan * 100)}٪ من المكان.`,
-              `${Math.round(e.inside * 100)}% of what darkened lies under the model's flood, which is ${Math.round(e.fan * 100)}% of the place.`,
+              `${number(e.inside * 100)}٪ مما ${e.lighter ? "ابيضّ" : "اسودّ"} يقع تحت سيل النموذج، وهو ${number(e.fan * 100)}٪ من المكان.${e.lighter ? " كان هذا أكبرها، وقد جفّ طميه قبل الصورة التالية فصار أفتح." : ""}`,
+              `${Math.round(e.inside * 100)}% of what became ${e.lighter ? "lighter" : "darker"} lies under the model's flood, which is ${Math.round(e.fan * 100)}% of the place.${e.lighter ? " This was the greatest of them. Its silt had dried before the next clear picture, and dry silt is light." : ""}`,
             ),
           ),
         ),
@@ -143,8 +152,8 @@ function turned(trace: Trace): HTMLElement {
       el("strong", {}, say("أدر السيل قليلًا فيضيع الأثر.", "Turn the flood a little, and the trace is lost.")),
       " ",
       say(
-        "سواد الأرض تحت سيل النموذج مقارنةً بما حوله، حين يدور حول فم الوادي. في السيول الثلاثة تكون أسود ما تكون حيث وضعه النموذج بالضبط.",
-        "How dark the ground is under the model's flood beside its surroundings, as the flood is turned about the mouth of the wadi. For all three it is darkest exactly where the model put it.",
+        "كم تغيّرت الأرض تحت سيل النموذج مقارنةً بما حوله، حين يدور حول فم الوادي. في السيول الأربعة يبلغ التغيّر أقصاه حيث وضعه النموذج بالضبط.",
+        "How much the ground changed under the model's flood beside its surroundings, as the flood is turned about the mouth of the wadi. For all four the change is greatest exactly where the model put it.",
       ),
     ),
     svg(
@@ -152,18 +161,18 @@ function turned(trace: Trace): HTMLElement {
       {
         viewBox: `0 0 ${W} ${H}`,
         role: "img",
-        "aria-label": say("ثلاثة منحنيات أدناها عند الصفر", "Three curves, each lowest at zero degrees"),
+        "aria-label": say("أربعة منحنيات أدناها عند الصفر", "Four curves, each lowest at zero degrees"),
       },
       svg("line", { x1: L, x2: W - 12, y1: y(0), y2: y(0), class: "zero" }),
       ...[-40, -20, 0, 20, 40].map((d) => svg("text", { x: x(d), y: H - 10, class: "mid" }, `${number(d)}°`)),
       svg("text", { x: L - 6, y: y(0) + 4, class: "end" }, "0"),
-      svg("text", { x: L - 6, y: y(-0.06) + 4, class: "end" }, say("أغمق", "darker")),
+      svg("text", { x: L - 6, y: y(-0.06) + 4, class: "end" }, say("أكثر", "more")),
       ...lines,
     ),
   );
 }
 
-/** Every pair of clear pictures in a row, for ten years. */
+/** Every pair of clear pictures in a row, from 2017 to 2025. */
 function years(scan: Pair[], trace: Trace): HTMLElement {
   const [W, H, L, B] = [520, 300, 46, 34];
   const time = (d: string) => Date.parse(d);
@@ -190,11 +199,11 @@ function years(scan: Pair[], trace: Trace): HTMLElement {
     el(
       "figcaption",
       {},
-      el("strong", {}, say("عشر سنوات من الصور.", "Ten years of pictures.")),
+      el("strong", {}, say("تسع سنوات من الصور.", "Nine years of pictures.")),
       " ",
       say(
-        `كل نقطة صورتان صافيتان متتاليتان، وعددها ${number(scan.length)}. الأزرق ما نزل بين صورتيه أربعة مليمترات من المطر أو أكثر في يوم. مجرى الوادي يتغير لونه قليلًا كل عام، لذلك لا يكفي الرسم الأول وحده.`,
-        `Each dot is two clear pictures in a row, ${number(scan.length)} in all. Blue ones had four millimetres of rain or more in a day between them. The bed of the wadi changes its shade a little all year, so the first chart alone would not be enough.`,
+        `كل نقطة صورتان صافيتان متتاليتان، وعددها ${number(scan.length)}. الأزرق ما نزل بين صورتيه أربعة مليمترات من المطر أو أكثر في يوم. مجرى الوادي يتغير لونه قليلًا كل عام، لذلك لا يكفي الرسم الأول وحده. النقطتان الرماديتان في الأسفل غيوم، والزرقاء في ٢٠١٨ سيل تحت غيوم متفرقة.`,
+        `Each dot is two clear pictures in a row, ${number(scan.length)} in all. Blue ones had four millimetres of rain or more in a day between them. The bed of the wadi changes its shade a little all year, so the first chart alone would not be enough. The two grey dots far below are clouds, and the blue one in 2018 is a flood under broken clouds.`,
       ),
     ),
     svg(
@@ -290,10 +299,10 @@ function limits(): HTMLElement {
       "The pictures say where the water ran, and not how high it stood. The depths and times here are calculations that have not been tested.",
     ],
     [
-      "الأرض تغيّرت.",
-      "قيست قبل أكثر من عشر سنوات، بنقطة كل ثلاثين مترًا. لا ترى سورًا ولا عبّارة ولا سدًا بُني في الجبال بعدها.",
-      "The ground has changed.",
-      "It was measured more than ten years ago, with one point for every thirty metres. It has no walls or culverts in it, and none of the dams built in the mountains since.",
+      "السدود ليست فيه.",
+      "تستطيع سدود الوادي وبحيراته أن تحجز نحو ٣٣ مليون متر مكعب كما تقول وزارة الري، وحجزت ١٣ مليونًا في أكتوبر ٢٠٢٦. لا يحسب النموذج شيئًا منها، ولا يعرف سورًا ولا عبّارة.",
+      "The dams are not in it.",
+      "The dams and lakes of the wadi can hold about 33 million cubic metres, says the ministry of irrigation, and held 13 million in October 2026. The model counts none of that, and knows no wall and no culvert.",
     ],
   ];
   return el(
